@@ -21,12 +21,12 @@ Not another mass-produced photo keychain — a small platform for making one.
 | Piece | State |
 |---|---|
 | `.pix` on-device container (16-color indexed, RLE, animation) | **working** — encoder + decoder + host-side C decoder, round-trip tested |
-| Pixel drawing / AI pipeline (photos, prompts → pixel art) | not started |
-| Web editor (canvas, palette, frame timeline) | not started |
-| Firmware (ESP32 render loop, transfer over WebSerial) | decoder stub only |
+| Java desktop photo uploader | photo → 48×64 pixel preview → raw RGB565 over USB serial |
+| TPM408-2.8 firmware | validates, saves, restores, and displays uploaded images on the 240×320 ILI9341 |
+| AI prompts, hand-drawing editor, multi-image animation | not implemented |
 | 3D-printable enclosure + lanyard loop | design spec only |
 
-Honest status: the format is real and tested, everything else is specified in `docs/` and planned in `docs/ROADMAP.md`.
+The Java app and firmware implement the wired single-image demo path. They have host-side build/protocol checks; displaying on the physical board still requires flashing and testing on the TPM408-2.8.
 
 ## The four pillars
 
@@ -39,9 +39,9 @@ Honest status: the format is real and tested, everything else is specified in `d
 
 | Part | Choice | Why |
 |---|---|---|
-| Display | 1.28" round IPS, GC9A01, 240×240 | reads as a jewel, not a screen; 120×120 logical grid = chunky pixels |
-| MCU | ESP32-C6 (or ESP32-S3-Zero) | WiFi/BLE + native USB-C for cable transfer |
-| Storage | 4 MB flash (on-module) | ~200 animated frames of 120×120 |
+| Display | Yellow TPM408-2.8, ILI9341, 240×320 | supplied demo board; 48×64 grid scales 5× |
+| MCU | Classic ESP32-WROOM | select ESP32 Dev Module; USB serial for demo transfer |
+| Storage | ESP32 Preferences (NVS) | two image slots preserve the last valid upload |
 | Power | 200 mAh LiPo + TP4056 + load switch | days of idle looping |
 | Shell | FDM PLA/PETG, snap-fit bezel | printable in ~40 min |
 
@@ -52,8 +52,8 @@ Full bill of materials, print settings and open questions: [`docs/HARDWARE.md`](
 ```
 docs/       concept, architecture, hardware, .pix spec, roadmap
 tools/      pixfmt.py (encoder/decoder), demo.py (generates demo art), tests
-firmware/   pixfmt.h (C decoder) + host test
-editor/     browser editor (stack TBD)
+firmware/   ESP32 USB receiver + .pix C decoder + host test
+editor/     Java Swing photo uploader
 hardware/   enclosure sources, print settings, STLs
 ```
 
@@ -69,6 +69,28 @@ Build the C decoder against the demo file:
 ```bash
 clang -O2 -std=c11 -o /tmp/pixcheck tools/host_test.c && /tmp/pixcheck out/demo.pix
 ```
+
+## Build and run the USB serial photo demo
+
+With a JDK (11+), Arduino CLI, curl, and Bash installed, prepare the dependencies:
+
+```bash
+bash setup.sh
+```
+
+`setup.sh` only installs dependencies: it downloads the pinned Java serial library, installs ESP32 support and the display library if needed, and creates a Python `.venv` and installs requirements only when a Python requirements file exists. The current Python tools use only the standard library, so no venv is needed. Run tests separately with `python -m unittest discover -s tools -p 'test_*.py'`.
+
+Run the Java app (the launcher compiles it when started):
+```bash
+bash editor/run.sh
+```
+
+Open a photo, select the board's serial port, and click **Send to board**. To flash over serial:
+```bash
+arduino-cli upload -p COM5 --fqbn esp32:esp32:esp32 firmware/picky_serial
+```
+
+The board resets when the app opens its serial port; wait for upload completion before disconnecting.
 
 ## Why this, not a photo keychain
 

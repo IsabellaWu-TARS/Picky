@@ -9,7 +9,7 @@ Exact hackathon dates TBD. Plan below assumes ~3 working weeks from **Dec 6** wi
 | **M0 — spine** | `.pix` format + Python encoder/decoder + C decoder + tests green | Dec 7 ✅ |
 | **M1 — editor** | Draw, erase, fill, 16-slot palette, add/delete/reorder frames, play preview, export `.pix` in the browser | Dec 12 |
 | **M2 — AI step** | Photo or prompt → 120×120 16-colour grid, one button, still editable pixel by pixel | Dec 16 |
-| **M3 — device** | ESP32 + GC9A01 renders a `.pix` frame, animates, button advances; transfer over WebSerial | Dec 20 |
+| **M3 — device** | TPM408-2.8 (classic ESP32 + ILI9341) receives a photo over USB serial and displays it | Dec 20 |
 | **M4 — body** | Parametric bezel generator → STL → printed, display snaps in, keys attached | Dec 23 |
 | **M5 — story** | 90-second demo recorded, README case study, submission form | Dec 27 |
 
@@ -32,7 +32,7 @@ Print early and print ugly. First bezel will be wrong; the second one needs to e
 | 0:10 | Upload a photo → pixel portrait appears. "Picky did that on my laptop, in the browser, with no account." |
 | 0:30 | Change palette, fix one eye pixel, add a blink frame. "Now I'm the one editing." |
 | 0:50 | Click print → bezel STL appears → cut to the printed shell. "It also designed the body." |
-| 1:05 | Flash over USB-C, clip to keys, press button, it blinks. "Design it. Code it. Print it. Carry it." |
+| 1:05 | Send the image over USB, clip the board into the demo body, and show it on the screen. "Design it. Code it. Print it. Carry it." |
 | 1:20 | Hold up three different keychains from the same pipeline. "This is a platform, not a keychain." |
 
 ## Risks
