@@ -2,12 +2,16 @@
 
 Prices are rough USD estimates for planning only — **verify at order time**, they move.
 
+## Current demo board
+
+The USB photo demo targets the yellow **TPM408-2.8** board with a classic ESP32-WROOM and 240×320 ILI9341 display. Select **ESP32 Dev Module** in Arduino IDE. Its TFT SPI wiring is MOSI 13, MISO 12, SCLK 14, CS 15, DC 2, and backlight 21. The sketch uses a 48×64 image grid and scales each pixel 5×.
+
 ## Bill of materials
 
 | # | Part | Spec | Est. | Notes |
 |---|---|---|---|---|
-| 1 | Display | 1.28" round IPS, GC9A01, 240×240, SPI | $6 | the "jewel" look; 4-wire SPI |
-| 2 | MCU | ESP32-C6-DevKitC-1 *or* ESP32-S3-Zero | $8–12 | native USB-C; S3 has more RAM for blobs |
+| 1 | Display + MCU | Yellow TPM408-2.8, ESP32-WROOM + ILI9341, 240×320 | owned | current USB demo target; USB serial |
+| 2 | MCU alternative | ESP32-C6-DevKitC-1 *or* ESP32-S3-Zero | $8–12 | alternative for a future custom build |
 | 3 | Battery | 200 mAh LiPo, 3.7 V, 402030 | $5 | measure the pouch before printing |
 | 4 | Charger | TP4056 module with protection | $2 | or use a devkit with onboard charging |
 | 5 | Power switch | SPDT slide, 3 mm | $1 | hard off beats sleep for shipping |
@@ -22,12 +26,13 @@ Prices are rough USD estimates for planning only — **verify at order time**, t
 
 | Panel | Size | Trade-off |
 |---|---|---|
-| **GC9A01 round IPS** (default) | 1.28", 240×240 | best look, round bezel is the whole aesthetic, ~20 mA |
+| **ILI9341** (current demo) | 2.8", 240×320 | TPM408-2.8 rectangular color display |
+| GC9A01 round IPS | 1.28", 240×240 | optional future jewel-style enclosure |
 | ST7789 rect IPS | 1.14", 135×240 | cheaper, easier bezel, less charm |
 | SSD1306 OLED | 0.96", 128×64 | ~10 mA, tiny, monochrome-ish (2-bit) |
 | 2.13" e-paper | 2.13", 250×122 | zero draw when static, but 1–2 s refresh kills animation |
 
-Pick **GC9A01** for the demo; keep e-paper as the "memory keeper" variant in the pitch.
+The current demo uses the TPM408-2.8. The enclosure/product concept can still use a round GC9A01 panel as a future variant.
 
 ## Power math
 

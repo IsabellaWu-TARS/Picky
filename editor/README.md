@@ -1,21 +1,23 @@
-# editor/
+# Picky Java uploader
 
-Browser editor for Picky. Not started — scaffold lands at M1.
+The Java Swing desktop app opens a photo, center-crops and reduces it to a 48×64 pixel grid, shows the exact nearest-neighbour 240×320 preview, and sends little-endian RGB565 over USB serial.
 
-## Responsibilities
+## Setup and run
 
-- 120×120 indexed pixel canvas, 16-slot palette
-- Tools: pencil, eraser, fill, eyedropper, dither brush, onion-skin for animation
-- Frame timeline: add / duplicate / delete / reorder, per-frame delay
-- AI step: photo → grid, prompt → grid (result always lands in the grid, editable)
-- Export: encode `.pix` and hand it to the device
+From the repository root, run `bash setup.sh` to download jSerialComm and ensure ESP32 Arduino support and the display library are installed. The setup script only prepares dependencies; `bash editor/run.sh` compiles the Java app when it launches.
 
-## Constraints
+Start the desktop app with:
 
-- The grid is `Uint8Array(width*height)` of palette indices — same model as the device. No RGBA canvas as the source of truth; the canvas is a view.
-- Encoder must match `docs/PIXEL-FORMAT.md` byte for byte.
-- No account, no upload to a server, no persistence beyond `localStorage`.
+```bash
+bash editor/run.sh
+```
 
-## Stack
+To compile and run the app's protocol self-test without opening the window, use `bash editor/run.sh --self-test`.
 
-Undecided. Current lean: Vite + TypeScript, plain canvas 2D for the grid (not WebGL — 14k cells does not need a GPU), WebSerial for transfer. Confirm before scaffolding.
+Choose a photo and the ESP32 serial port, then click **Send to board**. Close Arduino IDE's Serial Monitor first; the board reboots when the serial port opens.
+
+The Java app and firmware share the `PCK1` protocol: 16-byte little-endian header (magic, width, height, payload size, CRC32) followed by 48×64 RGB565 pixels. The firmware validates the complete frame, saves it to alternating ESP32 Preferences slots, then draws it to the display. Rebooting the board restores the last completed upload.
+
+## Display configuration
+
+`firmware/picky_serial/picky_serial.ino` targets the TPM408-2.8 ILI9341 display on the classic ESP32 SPI pins: MOSI 13, MISO 12, SCLK 14, CS 15, DC 2, and backlight 21. It scales every source pixel 5× to fill the 240×320 screen.

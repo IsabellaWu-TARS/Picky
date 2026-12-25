@@ -3,38 +3,34 @@
 ## Shape of the system
 
 ```
-  photo / prompt / drawing
+  photo
             │
             ▼
  ┌──────────────────────────────┐
- │  Editor (browser, local)     │   canvas · palette · frame timeline
- │  ├── AI step (image model)   │   photo or prompt  → 120×120 grid
- │  ├── pixel tools             │   brush, fill, dither, onion skin
- │  └── frame editor            │   N frames, per-frame delay
+ │  Java desktop uploader       │   photo · pixel preview
+ │  └── photo conversion        │   center crop → 48×64 RGB565
  └──────────────┬───────────────┘
-                │  .pix blob (encode in the browser, or via tools/pixfmt.py)
+                │  PCK1 frame · RGB565
                 ▼
  ┌──────────────────────────────┐        ┌─────────────────────────┐
  │  Transfer                    │        │  Print pipeline          │
- │  WebSerial / USB-C, or BLE   │        │  parametric bezel        │
+ │  USB serial                  │        │  parametric bezel        │
  └──────────────┬───────────────┘        │  → STL → slicer → PLA    │
                 ▼                        └────────────┬────────────┘
  ┌──────────────────────────────┐                     │
- │  Firmware (ESP32-C6)         │                     ▼
- │  ├── pix_parse / pix_decode  │             physical keychain
- │  ├── framebuffer → GC9A01    │             (display + shell + loop)
- │  ├── animation timer         │
- │  └── button → next frame set │
+ │  Firmware (classic ESP32)    │                     ▼
+ │  ├── validate RGB565 + CRC   │             physical keychain
+ │  ├── save to Preferences     │             (display + shell + loop)
+ │  └── draw → ILI9341          │
  └──────────────────────────────┘
 ```
 
-## Why the editor is a web app
+## Current demo app
 
-- **No install for judges.** A URL is a better demo than an app store page.
-- **WebSerial gives us flashing for free** — no driver, no desktop tool, one button.
-- **Canvas is already a pixel grid.** The editor's internal model is the same indexed buffer the device uses, so the export step is an encoder, not a translator.
-
-If WebSerial turns out to be flaky in Safari (it will), fallback is Chrome or a `curl`-able local upload endpoint on the device — the format does not change either way.
+- The Java Swing app runs locally and sends a photo over USB serial.
+- Its 48×64 nearest-neighbour preview matches the frame drawn by firmware.
+- The browser editor, indexed `.pix` export, and animation workflow remain future work.
+- The demo transfers raw RGB565 in a small `PCK1` packet; `.pix` remains a separate animation format.
 
 ## The contract: one format, three decoders
 
@@ -50,12 +46,11 @@ Constraint that keeps it simple: **16 colours, indexed, RLE, whole frames.** No 
 
 ## Data flow, concretely
 
-1. **Import.** Photo → downscale to 120×120 with a median-cut quantiser to 16 colours → grid of indices. The AI step only changes *how* the grid is produced, never the grid's shape.
-2. **Edit.** Grid is `Uint8Array(w*h)`. Every tool mutates it. Undo is a bounded stack of snapshots (a 120×120 grid is 14 KB — 50 steps is fine in memory).
-3. **Animate.** `frames: Uint8Array[]`, plus `delay_ms`. Preview loops in a canvas `setInterval`.
-4. **Encode.** Runs of equal indices → `(count, index)` pairs.
-5. **Transfer.** Device reads the blob, validates header, decodes one frame at a time into `uint16_t fb[14400]` (28.8 KB — fits comfortably in ESP32 SRAM).
-6. **Render.** SPI at 40 MHz; push the framebuffer every `delay_ms`. Animation tick is a timer, not a render loop, so idle current stays low.
+1. **Import.** The Java app center-crops a photo to the board's 3:4 aspect ratio and downsamples it to 48×64.
+2. **Preview.** Nearest-neighbour scaling previews the exact 240×320 output.
+3. **Transfer.** Java sends a `PCK1` header, CRC32, and raw RGB565 pixels over USB serial.
+4. **Validate and save.** ESP32 checks dimensions and CRC, writes the inactive Preferences slot, then marks it active.
+5. **Render.** Firmware scales each pixel 5× to fill the ILI9341 panel and restores the last complete image at boot.
 
 ## Budgets
 

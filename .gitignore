@@ -10,6 +10,8 @@ node_modules/
 dist/
 build/
 *.tsbuildinfo
+editor/deps/
+editor/build/
 
 # Generated artifacts (regenerate with tools/demo.py)
 out/
