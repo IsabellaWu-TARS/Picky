@@ -92,6 +92,92 @@ def pulse(size: int, frames: int = 6) -> tuple:
     return tuple(heart_frame(size, pattern[i % len(pattern)]) for i in range(frames))
 
 
+def smiley_frame(size: int, mode: str) -> list:
+    """A round smiley face. mode: 'open' | 'blink' | 'wink'."""
+    grid = [BG] * (size * size)
+    c = (size - 1) / 2.0
+    radius = size * 0.42
+    face, ink, outline, blush = 6, 0, 1, 4
+
+    def put(x, y, colour):
+        x, y = int(round(x)), int(round(y))
+        if 0 <= x < size and 0 <= y < size:
+            grid[y * size + x] = colour
+
+    mask = [
+        [(px - c) ** 2 + (py - c) ** 2 <= radius * radius for px in range(size)]
+        for py in range(size)
+    ]
+    for py in range(size):
+        for px in range(size):
+            if not mask[py][px]:
+                continue
+            edge = (
+                px == 0
+                or py == 0
+                or px == size - 1
+                or py == size - 1
+                or not mask[py][px - 1]
+                or not mask[py][px + 1]
+                or not mask[py - 1][px]
+                or not mask[py + 1][px]
+            )
+            grid[py * size + px] = outline if edge else face
+
+    # blush, two pixels square on each cheek
+    for side in (-1, 1):
+        bx = int(c + side * size * 0.27)
+        by = int(c + size * 0.13)
+        for dx in range(2):
+            for dy in range(2):
+                put(bx + dx, by + dy, blush)
+
+    # eyes
+    eye_y = c - size * 0.10
+    for side in (-1, 1):
+        ex = c + side * size * 0.18
+        if mode == "blink":
+            for dx in range(-2, 3):
+                put(ex + dx, eye_y, ink)
+        elif mode == "wink" and side > 0:
+            for dx in range(-3, 4):  # a little "^"
+                put(ex + dx, eye_y + abs(dx) - 1, ink)
+        else:
+            er = size * 0.075
+            for py in range(size):
+                for px in range(size):
+                    if (px - ex) ** 2 + (py - eye_y) ** 2 <= er * er:
+                        put(px, py, ink)
+
+    # mouth
+    if mode == "wink":
+        mx, my = c, c + size * 0.08  # open smile: lower half of an ellipse
+        for py in range(size):
+            for px in range(size):
+                if (
+                    ((px - mx) / (size * 0.19)) ** 2 + ((py - my) / (size * 0.16)) ** 2 <= 1.0
+                    and py >= my
+                ):
+                    put(px, py, ink)
+    else:
+        mr = size * 0.23
+        my = c - size * 0.05
+        for py in range(size):
+            for px in range(size):
+                d = (px - c) ** 2 + (py - my) ** 2
+                if (mr - 0.9) ** 2 <= d <= (mr + 0.9) ** 2 and py >= my + 1:
+                    put(px, py, ink)
+        for side in (-1, 1):
+            put(c + side * mr * 0.92, my + 1, ink)
+    return grid
+
+
+def smiley_frames(size: int) -> tuple:
+    """Eight frames: hold, blink, hold, wink."""
+    modes = ("open", "open", "open", "blink", "open", "open", "wink", "wink")
+    return tuple(smiley_frame(size, m) for m in modes)
+
+
 def write_png(path: str, size: int, frames, scale: int = 6) -> None:
     """Minimal RGB PNG writer (no Pillow), frames laid out in a row."""
     width = size * scale * len(frames)
@@ -126,14 +212,21 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--size", type=int, default=32, help="grid size (square)")
     parser.add_argument("--out", default="out", help="output directory")
+    parser.add_argument(
+        "--art",
+        choices=("heart", "smiley"),
+        default="heart",
+        help="which demo animation to generate",
+    )
     args = parser.parse_args()
 
-    frames = pulse(args.size)
+    frames = smiley_frames(args.size) if args.art == "smiley" else pulse(args.size)
+    name = "demo" if args.art == "heart" else f"demo_{args.art}"
     blob = pixfmt.encode(frames, args.size, args.size, PALETTE, delay_ms=120)
 
     os.makedirs(args.out, exist_ok=True)
-    pix_path = os.path.join(args.out, "demo.pix")
-    png_path = os.path.join(args.out, "demo.png")
+    pix_path = os.path.join(args.out, f"{name}.pix")
+    png_path = os.path.join(args.out, f"{name}.png")
     with open(pix_path, "wb") as fh:
         fh.write(blob)
     write_png(png_path, args.size, frames)

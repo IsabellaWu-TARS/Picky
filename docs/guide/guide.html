@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #111018; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  .card {
+    width: 1080px; height: 1350px; padding: 64px 64px 48px;
+    background: #FFF8F4; color: #1b1826; position: relative; overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .card.dark { background: #16141f; color: #f6efe9; }
+  .pill {
+    display: inline-block; font-size: 24px; font-weight: 700; letter-spacing: 3px;
+    color: #b3405d; background: #fbdcd2; border-radius: 999px; padding: 10px 22px;
+    text-transform: uppercase;
+  }
+  .card.dark .pill { background: #2c2438; color: #f3a58f; }
+  h1 { font-size: 86px; line-height: 1.02; letter-spacing: -2px; font-weight: 800; margin-top: 28px; }
+  h2 { font-size: 70px; line-height: 1.05; letter-spacing: -1.5px; font-weight: 800; }
+  .sub { font-size: 36px; line-height: 1.3; color: #5b5468; margin-top: 18px; }
+  .card.dark .sub { color: #bdb4c9; }
+  .footer {
+    position: absolute; left: 64px; right: 64px; bottom: 36px;
+    font-size: 24px; color: #8b8299; display: flex; justify-content: space-between;
+  }
+  .shot { border-radius: 26px; border: 1px solid #e3d5cd; box-shadow: 0 24px 60px rgba(40, 20, 30, .18); width: 100%; display: block; }
+  .rounded { border-radius: 30px; overflow: hidden; position: relative; }
+  .stepnum { font-size: 26px; font-weight: 800; letter-spacing: 2px; color: #b3405d; text-transform: uppercase; }
+  .flow { display: flex; align-items: stretch; gap: 0; margin-top: 46px; }
+  .flowbox {
+    flex: 1; background: #fff; border: 3px solid #f0d9cf; border-radius: 24px; padding: 22px 16px;
+    text-align: center; display: flex; flex-direction: column; justify-content: flex-start; gap: 10px;
+  }
+  .flowbox .emoji { font-size: 64px; line-height: 1; }
+  .flowbox .t { font-size: 27px; font-weight: 800; line-height: 1.15; }
+  .flowbox .d { font-size: 21px; line-height: 1.25; color: #6b6277; }
+  .arrow { width: 46px; display: flex; align-items: center; justify-content: center; font-size: 40px; color: #d98b78; font-weight: 800; }
+  .big-list { margin-top: 34px; display: flex; flex-direction: column; gap: 22px; }
+  .li { display: flex; gap: 20px; align-items: flex-start; font-size: 33px; line-height: 1.28; }
+  .dot { flex: none; width: 46px; height: 46px; border-radius: 50%; background: #1b1826; color: #fff; font-size: 27px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-top: 2px; }
+  .card.dark .dot { background: #f3a58f; color: #16141f; }
+  .warn { margin-top: auto; margin-bottom: 78px; background: #ffe9e4; border: 3px solid #f0a48f; border-radius: 22px; padding: 24px 28px; font-size: 29px; line-height: 1.3; font-weight: 600; color: #7d2437; }
+  .crumb { font-size: 28px; color: #6b6277; margin-top: 16px; font-weight: 600; }
+  .crumb b { color: #1b1826; }
+  .ring { position: absolute; border: 8px solid #e0457b; border-radius: 26px; box-shadow: 0 0 0 6px rgba(224,69,123,.18); }
+  .callout { position: absolute; background: #e0457b; color: #fff; font-size: 30px; font-weight: 800; padding: 12px 22px; border-radius: 16px; }
+  .term { background: #14121b; border-radius: 26px; padding: 34px 36px; font-family: "SF Mono", Menlo, monospace; font-size: 29px; line-height: 1.55; color: #e9e2f0; margin-top: 34px; }
+  .term .c { color: #7ee0c3; }
+  .term .ok { color: #f3a58f; }
+  .term .dim { color: #8d84a0; }
+  .kicker { font-size: 30px; color: #8b8299; margin-top: 26px; }
+  .imgsmall { width: 100%; border-radius: 22px; display: block; }
+  .two { display: flex; gap: 26px; margin-top: 36px; }
+  .two > div { flex: 1; }
+</style>
+</head>
+<body>
+
+<!-- 1 · COVER -->
+<section class="card">
+  <span class="pill">Picky · picture guide</span>
+  <h1>Put any picture<br>on your keychain.</h1>
+  <div class="sub">No code. Four small steps. About two minutes.</div>
+  <div class="rounded" style="margin-top:44px">
+    <img class="shot" src="img/result.png" alt="result">
+  </div>
+  <div class="kicker">This is what the keychain screen will show — 160 × 120 pixels, 16 colours, full screen.</div>
+  <div class="footer"><span>Picky</span><span>Design it. Code it. Print it. Carry it.</span></div>
+</section>
+
+<!-- 2 · HOW IT WORKS -->
+<section class="card">
+  <span class="stepnum">How it works</span>
+  <h2 style="margin-top:14px">Four pieces,<br>one after another.</h2>
+
+  <div class="flow">
+    <div class="flowbox">
+      <div class="emoji">📷</div>
+      <div class="t">Your photo</div>
+      <div class="d">Any JPG or PNG on your Mac.</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="flowbox">
+      <div class="emoji">✨</div>
+      <div class="t">Picky Picture</div>
+      <div class="d">Shrinks it to 160×120, 16 colours, cuts the background, packs it into one 8 KB file.</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="flowbox">
+      <div class="emoji">🔌</div>
+      <div class="t">USB cable</div>
+      <div class="d">Carries both power and the picture to the board.</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="flowbox">
+      <div class="emoji">🖥️</div>
+      <div class="t">ESP32 board</div>
+      <div class="d">Reads the file and lights up the pixels on its screen.</div>
+    </div>
+  </div>
+
+  <div class="big-list">
+    <div class="li"><span class="dot">✓</span><span><b>You never type anything.</b> You double-click one file, and it does all four steps for you.</span></div>
+    <div class="li"><span class="dot">✓</span><span><b>The board keeps the picture.</b> Unplug it and the picture stays until you send a new one.</span></div>
+  </div>
+  <div class="footer"><span>Picky</span><span>2 / 6</span></div>
+</section>
+
+<!-- 3 · STEP 1 -->
+<section class="card">
+  <span class="stepnum">Step 1</span>
+  <h2 style="margin-top:14px">Plug the board in.</h2>
+
+  <div class="flow" style="margin-top:52px">
+    <div class="flowbox">
+      <div class="emoji">💻</div>
+      <div class="t">Mac</div>
+      <div class="d">USB-C port</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="flowbox">
+      <div class="emoji">🔀</div>
+      <div class="t">Your adapter</div>
+      <div class="d">the one that adds a USB-A port</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="flowbox">
+      <div class="emoji">🧵</div>
+      <div class="t">USB-A → USB-C<br>cable</div>
+      <div class="d">A end into the adapter, C end into the board</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="flowbox">
+      <div class="emoji">🟨</div>
+      <div class="t">Yellow board</div>
+      <div class="d">its USB-C socket</div>
+    </div>
+  </div>
+
+  <div class="big-list">
+    <div class="li"><span class="dot">1</span><span>Use <b>one cable only</b>. Unplug anything else from the board.</span></div>
+    <div class="li"><span class="dot">2</span><span>The <b>USB-A end</b> goes into your Mac — through the adapter if your Mac only has USB-C ports.</span></div>
+    <div class="li"><span class="dot">3</span><span>The <b>USB-C end</b> goes into the board. It lights up.</span></div>
+  </div>
+
+  <div class="warn">⚠️ A USB-C → USB-C cable will not work with this board. It has to be the USB-A cable.</div>
+  <div class="footer"><span>Picky</span><span>3 / 6</span></div>
+</section>
+
+<!-- 4 · STEP 2 -->
+<section class="card">
+  <span class="stepnum">Step 2</span>
+  <h2 style="margin-top:14px">Open the folder and double-click.</h2>
+  <div class="crumb">Desktop → <b>💡Startupss</b> → <b>Hackathon</b> → <b>Picky</b></div>
+
+  <div class="rounded" style="margin-top:30px">
+    <img class="shot" src="img/finder.png" alt="finder">
+    <div class="ring" style="left:41.8%; top:32%; width:13.6%; height:27%;"></div>
+    <div class="callout" style="left:42%; top:70%;">↑ double-click this one</div>
+  </div>
+
+  <div class="big-list">
+    <div class="li"><span class="dot">✓</span><span><b>Picky Picture.command</b> is the file with the little document icon. Double-click it.</span></div>
+    <div class="li"><span class="dot">✓</span><span>A window opens by itself. That's normal — it is just telling you what it's doing.</span></div>
+  </div>
+  <div class="footer"><span>Picky</span><span>4 / 6</span></div>
+</section>
+
+<!-- 5 · STEP 3 -->
+<section class="card">
+  <span class="stepnum">Step 3</span>
+  <h2 style="margin-top:14px">Pick your photo.</h2>
+
+  <div class="rounded" style="margin-top:30px">
+    <img class="shot" src="img/dialog.png" alt="dialog">
+  </div>
+
+  <div class="big-list">
+    <div class="li"><span class="dot">1</span><span>Click your photo, then click <b>Choose</b>.</span></div>
+    <div class="li"><span class="dot">2</span><span>It asks what the background should be. Pick one: <b>Flat pink</b>, <b>Flat dark</b>, or <b>Keep photo</b>.</span></div>
+    <div class="li"><span class="dot">3</span><span>Nothing to type. That's the only choice you have to make.</span></div>
+  </div>
+  <div class="footer"><span>Picky</span><span>5 / 6</span></div>
+</section>
+
+<!-- 6 · STEP 4 -->
+<section class="card">
+  <span class="stepnum">Step 4</span>
+  <h2 style="margin-top:14px">Wait a minute,<br>then look at the screen.</h2>
+
+  <div class="term">
+    <div><span class="dim">$</span> double-click Picky Picture</div>
+    <div class="c">1/4&nbsp; Turning your photo into pixels...</div>
+    <div class="c">2/4&nbsp; Packing it for the keychain...</div>
+    <div class="c">3/4&nbsp; Sending it to the board (about a minute)...</div>
+    <div class="ok">4/4&nbsp; Done! Look at your keychain screen.</div>
+  </div>
+
+  <div class="big-list">
+    <div class="li"><span class="dot">✓</span><span>When <b>Done!</b> pops up, your picture is on the board. It stays there after you unplug.</span></div>
+    <div class="li"><span class="dot">!</span><span><b>It says it can't see the board?</b> Unplug the USB-A cable, plug it back in, wait 3 seconds, double-click again.</span></div>
+    <div class="li"><span class="dot">!</span><span><b>Picture looks cut off or odd colours?</b> Tell Case — the crop and the colour order can be adjusted.</span></div>
+  </div>
+  <div class="footer"><span>Picky</span><span>6 / 6</span></div>
+</section>
+
+</body>
+</html>
